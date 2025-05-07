@@ -1,0 +1,44 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Pp]ublish/
+artifacts/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Test results
+[Tt]est[Rr]esult*/
+*.trx
+coverage*.xml
+
+# NuGet
+*.nupkg
+packages/
+
+# Runtime data written by the app (never commit user data)
+*.db
+*.db-shm
+*.db-wal
+Users.csv
+properties.csv
+transactions.csv
+inquiries.csv
+favorites_*.csv
+FaceData/
+Reports/
+
+# Face ID models are downloaded at build time
+**/models/*.onnx
+
+# OS junk
+Thumbs.db
+Desktop.ini
+.DS_Store
