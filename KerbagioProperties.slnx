@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kerbagio.Core/Kerbagio.Core.csproj" />
+    <Project Path="src/Kerbagio.FaceId/Kerbagio.FaceId.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kerbagio.Core.Tests/Kerbagio.Core.Tests.csproj" />
+  </Folder>
+</Solution>

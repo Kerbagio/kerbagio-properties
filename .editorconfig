@@ -1,0 +1,23 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+[*.{json,yml,yaml,props,csproj,targets,xml,resx}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+# "Property" is only a reserved word in VB; this C# app has no VB consumers.
+dotnet_diagnostic.CA1716.severity = none
+# Result<T>.Success / Fail static factories are the intended API.
+dotnet_diagnostic.CA1000.severity = none
+# WinForms event handlers and UI strings: no localization for now.
+dotnet_diagnostic.CA1303.severity = none
