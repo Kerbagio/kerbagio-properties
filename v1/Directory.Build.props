@@ -1,0 +1,3 @@
+<Project>
+  <!-- v1 is kept exactly as written in 2025: don't inherit the v2 build settings from the repo root. -->
+</Project>

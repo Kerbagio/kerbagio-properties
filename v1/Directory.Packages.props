@@ -1,0 +1,6 @@
+<Project>
+  <!-- v1 pins its own package versions in AnthonyKerbageProject.csproj. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>
