@@ -44,11 +44,7 @@ public partial class InboxPage : PageBase
     {
         var selectedId = Selected?.Id;
         _items = Services.Inquiries.Inbox();
-        var unread = _items.Count(i => !i.IsRead);
-        lblSubtitle.Text = _items.Count == 0
-            ? "Messages from people interested in your listings."
-            : $"{_items.Count} message{(_items.Count == 1 ? "" : "s")}" + (unread > 0 ? $"  ·  {unread} unread" : "") +
-              (Services.Session.IsAdmin ? "  ·  As an administrator you see messages for every listing." : "");
+        UpdateSubtitle();
 
         emptyState.Visible = _items.Count == 0;
         split.Visible = _items.Count > 0;
@@ -65,6 +61,16 @@ public partial class InboxPage : PageBase
             var index = selectedId is { } id ? _items.ToList().FindIndex(i => i.Id == id) : -1;
             list.SelectedIndex = index >= 0 ? index : 0;
         }
+    }
+
+    // Called again whenever a message changes between read and unread, so the count matches the sidebar badge.
+    private void UpdateSubtitle()
+    {
+        var unread = _items.Count(i => !i.IsRead);
+        lblSubtitle.Text = _items.Count == 0
+            ? "Messages from people interested in your listings."
+            : $"{_items.Count} message{(_items.Count == 1 ? "" : "s")}" + (unread > 0 ? $"  ·  {unread} unread" : "") +
+              (Services.Session.IsAdmin ? "  ·  As an administrator you see messages for every listing." : "");
     }
 
     private void ShowSelected(bool markRead)
@@ -87,6 +93,7 @@ public partial class InboxPage : PageBase
             Services.Inquiries.MarkRead(q.Id);
             q.IsRead = true;
             list.Invalidate();
+            UpdateSubtitle();
             Shell?.RefreshBadges();
         }
 
@@ -104,6 +111,7 @@ public partial class InboxPage : PageBase
         Services.Inquiries.MarkRead(q.Id, q.IsRead);
         btnUnread.Text = q.IsRead ? "Mark as unread" : "Mark as read";
         list.Invalidate();
+        UpdateSubtitle();
         Shell?.RefreshBadges();
     }
 

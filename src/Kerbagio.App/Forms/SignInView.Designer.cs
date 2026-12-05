@@ -78,8 +78,11 @@ partial class SignInView
         //
         // lblOr
         //
-        lblOr.Anchor = AnchorStyles.Top;
-        lblOr.Location = new Point(170, 322);
+        lblOr.AutoSize = false;
+        lblOr.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+        lblOr.Location = new Point(0, 322);
+        lblOr.Size = new Size(364, 22);
+        lblOr.TextAlign = ContentAlignment.TopCenter;
         lblOr.Name = "lblOr";
         lblOr.TabIndex = 5;
         lblOr.Text = "or";

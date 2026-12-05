@@ -50,7 +50,7 @@ public partial class ReportsPage : PageBase
         try
         {
             var file = Services.Reports.SaveCsv();
-            Shell?.ShowToast($"Report saved as {Path.GetFileName(file)}", ToastKind.Success, "Open",
+            Shell?.ShowToast("Report saved to your reports folder.", ToastKind.Success, "Open",
                 () => AppHost.OpenExternal(file));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

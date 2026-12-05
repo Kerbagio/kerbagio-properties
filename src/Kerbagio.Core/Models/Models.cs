@@ -52,6 +52,9 @@ public sealed class Property
     public int YearBuilt { get; set; }
     public ListingStatus Status { get; set; }
     public ApprovalState Approval { get; set; }
+
+    /// <summary>What the administrator asked the owner to change. Empty unless changes were requested.</summary>
+    public string ReviewNote { get; set; } = "";
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 

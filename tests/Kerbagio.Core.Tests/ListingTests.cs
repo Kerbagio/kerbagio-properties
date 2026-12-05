@@ -72,11 +72,41 @@ public class ListingServiceTests
     }
 
     [Fact]
+    public void Requesting_changes_tells_the_owner_what_to_fix()
+    {
+        using var h = new TestHost().WithAdmin();
+        var seller = h.CreateUser("seller");
+        var id = h.List(seller);
+        h.SignIn(h.Admin);
+
+        var tooShort = h.App.Listings.RequestChanges(id, "  no ");
+        Assert.False(tooShort.Ok);
+        Assert.Equal("note", tooShort.Field);
+        Assert.False(h.App.Listings.RequestChanges(id, new string('x', ListingService.MaxReviewNote + 1)).Ok);
+        Assert.Equal(ApprovalState.Pending, h.App.Listings.Get(id)!.Approval);
+
+        Assert.True(h.App.Listings.RequestChanges(id, "  Please add photos of the kitchen.  ").Ok);
+
+        h.SignIn(seller);
+        var p = h.App.Listings.Get(id)!;
+        Assert.Equal(ApprovalState.Rejected, p.Approval);
+        Assert.Equal("Please add photos of the kitchen.", p.ReviewNote);
+
+        // Resubmitting keeps the note so the admin can check it was done; publishing clears it.
+        Assert.True(h.App.Listings.Update(id, TestHost.Draft(title: "Kitchen photos added")).Ok);
+        Assert.Equal("Please add photos of the kitchen.", h.App.Listings.Get(id)!.ReviewNote);
+        h.SignIn(h.Admin);
+        h.App.Listings.SetApproval(id, ApprovalState.Approved);
+        Assert.Equal("", h.App.Listings.Get(id)!.ReviewNote);
+    }
+
+    [Fact]
     public void Only_admins_moderate()
     {
         using var h = new TestHost().WithAdmin();
         var seller = h.CreateUser("seller");
         var id = h.List(seller);
+        Assert.Throws<PermissionDeniedException>(() => h.App.Listings.RequestChanges(id, "Please fix the title."));
         Assert.Throws<PermissionDeniedException>(() => h.App.Listings.SetApproval(id, ApprovalState.Approved));
         Assert.Throws<PermissionDeniedException>(() => h.App.Listings.AllListings());
     }

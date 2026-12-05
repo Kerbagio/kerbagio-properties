@@ -195,6 +195,20 @@ public class ReportServiceTests
         h.SignIn(h.CreateUser("user1"));
         Assert.Throws<PermissionDeniedException>(() => h.App.Reports.BuildCsv());
     }
+
+    [Fact]
+    public void Csv_report_uses_the_words_shown_in_the_app()
+    {
+        using var h = new TestHost().WithAdmin();
+        var id = h.List(h.Admin, TestHost.Draft(status: ListingStatus.ComingSoon, year: 2028));
+        h.App.Listings.SetApproval(id, ApprovalState.Rejected);
+
+        var csv = h.App.Reports.BuildCsv();
+        Assert.Contains("Availability summary,Coming soon,1", csv, StringComparison.Ordinal);
+        Assert.Contains(",Coming soon,Changes requested", csv, StringComparison.Ordinal);
+        Assert.DoesNotContain("ComingSoon", csv, StringComparison.Ordinal);
+        Assert.DoesNotContain("Rejected", csv, StringComparison.Ordinal);
+    }
 }
 
 public class MediaStoreTests

@@ -255,24 +255,24 @@ public sealed partial class AuthService(UserRepository users, PasswordHasher has
 
         return UsernamePattern().IsMatch(username)
             ? null
-            : "Username must be 3–32 characters: letters, numbers, dot, dash or underscore.";
+            : "Use 3–32 letters, numbers, dots, dashes or underscores.";
     }
 
     public static string? ValidatePassword(string? password)
     {
         if (string.IsNullOrEmpty(password) || password.Length < 8)
         {
-            return "Password must be at least 8 characters.";
+            return "Use at least 8 characters.";
         }
 
         if (password.Length > 128)
         {
-            return "Password must be 128 characters or fewer.";
+            return "Use 128 characters or fewer.";
         }
 
         if (!password.Any(char.IsLetter) || !password.Any(char.IsDigit))
         {
-            return "Password must contain at least one letter and one number.";
+            return "Include a letter and a number.";
         }
 
         return null;

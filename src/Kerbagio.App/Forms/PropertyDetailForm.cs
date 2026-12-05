@@ -47,11 +47,33 @@ public partial class PropertyDetailForm : Form
         btnReject.Click += (_, _) => SetApproval(ApprovalState.Rejected);
         left.Resize += (_, _) => FitLeft();
 
+        // The administrator's request, shown under the photos to the owner (and to admins).
+        left.Controls.Add(_reviewHeader);
+        left.Controls.Add(_reviewNote);
+        left.Controls.SetChildIndex(_reviewHeader, 1);
+        left.Controls.SetChildIndex(_reviewNote, 2);
+
         if (AppHost.IsRunning)
         {
             Reload();
         }
     }
+
+    private readonly KLabel _reviewHeader = new()
+    {
+        Text = "Changes requested",
+        TextStyle = TextStyle.Subtitle,
+        Margin = new Padding(0, 0, 0, 8),
+        Visible = false,
+    };
+
+    private readonly KLabel _reviewNote = new()
+    {
+        TextStyle = TextStyle.Body,
+        Margin = new Padding(0, 0, 0, 20),
+        Visible = false,
+        AccessibleName = "What the administrator asked to change",
+    };
 
     /// <summary>False when the listing doesn't exist or this user may not see it.</summary>
     public bool Loaded => _property is not null;
@@ -110,6 +132,11 @@ public partial class PropertyDetailForm : Form
             : $"Built {prop.YearBuilt}";
         lblOwner.Text = $"Listed by {prop.OwnerName}  ·  {Fmt.Date(prop.CreatedAt.ToLocalTime())}";
         lblDescription.Text = string.IsNullOrWhiteSpace(prop.Description) ? "No description yet." : prop.Description;
+        var showNote = prop.ReviewNote.Length > 0 && prop.Approval != ApprovalState.Approved &&
+                       (prop.OwnerId == s.Session.RequireUser().Id || s.Session.IsAdmin);
+        _reviewHeader.Visible = _reviewNote.Visible = showNote;
+        _reviewHeader.Text = prop.Approval == ApprovalState.Rejected ? "Changes requested" : "Changes requested earlier";
+        _reviewNote.Text = prop.ReviewNote;
 
         var user = s.Session.RequireUser();
         var mine = prop.OwnerId == user.Id;
@@ -167,6 +194,7 @@ public partial class PropertyDetailForm : Form
         viewer.Width = w;
         viewer.Height = Math.Clamp((int)(w * 0.7), 300, 560);
         lblDescription.MaximumSize = new Size(w, 0);
+        _reviewNote.MaximumSize = new Size(w, 0);
     }
 
     private void UpdateFavoriteButton()
@@ -210,6 +238,9 @@ public partial class PropertyDetailForm : Form
         using var form = new ContactOwnerForm(_property!);
         if (form.ShowDialog(this) == DialogResult.OK)
         {
+            // The shell's toast is hidden behind this window, so confirm on the button too.
+            btnContact.Text = "Message sent";
+            btnContact.AccessibleDescription = "Your message was sent. The owner will see it in their inbox.";
             _shell?.ShowToast("Message sent. The owner will see it in their inbox.");
         }
     }
@@ -240,7 +271,19 @@ public partial class PropertyDetailForm : Form
 
     private void SetApproval(ApprovalState state)
     {
-        AppHost.Services.Listings.SetApproval(_id, state);
+        if (state == ApprovalState.Rejected)
+        {
+            using var form = new RequestChangesForm(_property!);
+            if (form.ShowDialog(this) != DialogResult.OK)
+            {
+                return;
+            }
+        }
+        else
+        {
+            AppHost.Services.Listings.SetApproval(_id, state);
+        }
+
         _shell?.ShowToast(state == ApprovalState.Approved ? "Listing published." : "Changes requested. The owner can edit and resubmit.");
         Reload();
     }

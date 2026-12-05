@@ -58,8 +58,10 @@ public partial class PropertyEditorForm : Form
         Text = _existing is null ? "New listing" : "Edit listing";
         lblHeading.Text = Text;
         lblReviewNote.Text = _existing?.Approval == ApprovalState.Rejected && !s.Session.IsAdmin
-            ? "Saving sends this listing back for review."
+            ? (_existing.ReviewNote.Length > 0 ? $"Requested: \"{_existing.ReviewNote}\"  ·  " : "") +
+              "Saving sends this listing back for review."
             : _existing is null ? "An administrator reviews new listings before they appear in Browse." : "";
+        lblReviewNote.MaximumSize = new Size(this.S(560), 0); // a long request wraps instead of running under the buttons
         RenderMedia();
     }
 
@@ -250,17 +252,33 @@ public partial class PropertyEditorForm : Form
             ok = Fail(fldYear, "Enter a year, e.g. 2015");
         }
 
+        var status = (selStatus.SelectedItem as Choice<ListingStatus>)?.Value ?? ListingStatus.Available;
         if (!ok)
         {
+            // Also report title, location and description problems now, not after the numbers are fixed.
+            // Placeholder numbers that always pass let the core rules check only the text fields.
+            var text = new PropertyDraft(fldTitle.Text, fldLocation.Text, fldDescription.Text, 1, 1, 0, 0, DateTime.Today.Year, status);
+            for (var i = 0; i < 3 && ListingService.Validate(text, DateTime.Today.Year) is { Ok: false } textCheck; i++)
+            {
+                Fail(FieldFor(textCheck.Field), textCheck.Error!);
+                text = textCheck.Field switch // make that field pass so the next check can run
+                {
+                    nameof(PropertyDraft.Title) => text with { Title = "Valid title" },
+                    nameof(PropertyDraft.Location) => text with { Location = "Valid location" },
+                    _ => text with { Description = "" },
+                };
+            }
+
+            FocusFirstError();
             return;
         }
 
-        var status = (selStatus.SelectedItem as Choice<ListingStatus>)?.Value ?? ListingStatus.Available;
         var draft = new PropertyDraft(fldTitle.Text, fldLocation.Text, fldDescription.Text, price, size, beds, baths, year, status);
         var check = ListingService.Validate(draft, DateTime.Today.Year);
         if (!check.Ok)
         {
             Fail(FieldFor(check.Field), check.Error!);
+            FocusFirstError();
             return;
         }
 
@@ -276,6 +294,7 @@ public partial class PropertyEditorForm : Form
                 if (!created.Ok)
                 {
                     Fail(FieldFor(created.Field), created.Error!);
+                    FocusFirstError();
                     return;
                 }
 
@@ -293,6 +312,7 @@ public partial class PropertyEditorForm : Form
                 if (!updated.Ok)
                 {
                     Fail(FieldFor(updated.Field), updated.Error!);
+                    FocusFirstError();
                     return;
                 }
 
@@ -337,8 +357,14 @@ public partial class PropertyEditorForm : Form
     private static bool Fail(KField field, string message)
     {
         field.Error = message;
-        field.Focus();
         return false;
+    }
+
+    /// <summary>Puts the cursor in the first field, top to bottom, that shows an error.</summary>
+    private void FocusFirstError()
+    {
+        KField[] order = [fldTitle, fldLocation, fldPrice, fldSize, fldBedrooms, fldBathrooms, fldYear, selStatus, fldDescription];
+        order.FirstOrDefault(f => f.Error is not null)?.Focus();
     }
 
     /// <summary>Photo thumbnail with a remove button.</summary>

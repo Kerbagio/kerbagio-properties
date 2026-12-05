@@ -169,6 +169,10 @@ public sealed class Database : IDisposable
             created_at TEXT    NOT NULL
         );
         """,
+        // 2: the administrator's explanation when they request changes to a listing.
+        """
+        ALTER TABLE properties ADD COLUMN review_note TEXT NOT NULL DEFAULT '';
+        """,
     ];
 
     public void Dispose() => _keepAlive?.Dispose();

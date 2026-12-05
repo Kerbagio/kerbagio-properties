@@ -179,11 +179,29 @@ public sealed class ListingService(PropertyRepository properties, SaleRepository
 
     // ---- moderation & sales ----
 
+    public const int MaxReviewNote = 300;
+
     public void SetApproval(long id, ApprovalState approval)
     {
         session.RequireAdmin();
         _ = properties.GetById(id) ?? throw new InvalidOperationException("Listing not found.");
-        properties.SetApproval(id, approval);
+        // Publishing clears the old request; other states keep it so the admin can compare on resubmission.
+        properties.SetApproval(id, approval, approval == ApprovalState.Approved ? "" : null);
+    }
+
+    /// <summary>Sends a listing back to its owner with a note saying what to change.</summary>
+    public Result RequestChanges(long id, string note)
+    {
+        session.RequireAdmin();
+        _ = properties.GetById(id) ?? throw new InvalidOperationException("Listing not found.");
+        note = (note ?? "").Trim();
+        if (note.Length is < 5 or > MaxReviewNote)
+        {
+            return Result.Fail($"Say what the owner should change (5–{MaxReviewNote} characters).", nameof(note));
+        }
+
+        properties.SetApproval(id, ApprovalState.Rejected, note);
+        return Result.Success();
     }
 
     /// <summary>

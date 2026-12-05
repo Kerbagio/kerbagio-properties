@@ -93,7 +93,19 @@ public partial class ApprovalsPage : PageBase
             return;
         }
 
-        Services.Listings.SetApproval(p.Id, state);
+        if (state == ApprovalState.Rejected)
+        {
+            using var form = new Forms.RequestChangesForm(p);
+            if (form.ShowDialog(FindForm()) != DialogResult.OK)
+            {
+                return;
+            }
+        }
+        else
+        {
+            Services.Listings.SetApproval(p.Id, state);
+        }
+
         Toast(state == ApprovalState.Approved
             ? $"\"{p.Title}\" is now published."
             : $"Changes requested for \"{p.Title}\". The owner can edit and resubmit it.");

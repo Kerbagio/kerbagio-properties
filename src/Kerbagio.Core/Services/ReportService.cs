@@ -102,7 +102,7 @@ public sealed class ReportService(ListingService listings, UserSession session, 
         sb.AppendLine(Csv.Row("Section", "Status", "Count"));
         foreach (var status in Enum.GetValues<ListingStatus>())
         {
-            sb.AppendLine(Csv.Row("Availability summary", status, all.Count(p => p.Status == status)));
+            sb.AppendLine(Csv.Row("Availability summary", Labels.Status(status), all.Count(p => p.Status == status)));
         }
 
         sb.AppendLine(Csv.Row("Availability summary", "Pending approval", all.Count(p => p.Approval == ApprovalState.Pending)));
@@ -113,7 +113,7 @@ public sealed class ReportService(ListingService listings, UserSession session, 
         foreach (var p in all)
         {
             sb.AppendLine(Csv.Row("Listing", p.Id, p.Title, p.Location, p.Price, p.SizeM2, p.PricePerM2,
-                p.Bedrooms, p.Bathrooms, p.YearBuilt, p.OwnerName, p.Status, p.Approval));
+                p.Bedrooms, p.Bathrooms, p.YearBuilt, p.OwnerName, Labels.Status(p.Status), Labels.Approval(p.Approval)));
         }
 
         sb.AppendLine();

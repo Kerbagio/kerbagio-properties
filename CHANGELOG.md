@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.0.1 — December 2026
+
+Fixes found by clicking through every screen.
+
+### Added
+- "Request changes" now asks the administrator what the owner should change. The owner sees the
+  request on the listing and in the editor; publishing the listing clears it.
+
+### Fixed
+- Long error messages under fields were cut off; they are shorter and end in "…" with the full text on hover.
+- The listing form shows every error at once and moves to the first one, instead of one per click.
+- The mortgage calculator no longer keeps an old buy-or-rent verdict after an input becomes invalid.
+- The inbox header updates its unread count as messages are opened.
+- Switching between light and dark no longer empties the compare list.
+- "Message sent" shows on the contact button, since the confirmation was hidden behind the listing window.
+- Photos in the light theme no longer have dark bars beside them.
+- The CSV report says "Coming soon" and "Changes requested" like the app, not the code names.
+- The "or" on the sign-in screen is centred.
+
 ## 2.0.0 — December 2026
 
 A rebuild of the 2025 project. It is still a Windows Forms app, now on .NET 10.

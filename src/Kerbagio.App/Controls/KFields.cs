@@ -11,7 +11,8 @@ namespace Kerbagio.App.Controls;
 public abstract class KField : UserControl
 {
     private readonly Label _label = new() { AutoSize = false, Dock = DockStyle.Top, UseMnemonic = false };
-    private readonly Label _error = new() { AutoSize = false, Dock = DockStyle.Bottom, UseMnemonic = false };
+    // AutoEllipsis: a message too long for the field ends in "…" (full text on hover) instead of being cut off.
+    private readonly Label _error = new() { AutoSize = false, AutoEllipsis = true, Dock = DockStyle.Bottom, UseMnemonic = false };
     private readonly Box _box;
     private int _boxHeight = 40;
     private bool _focused;

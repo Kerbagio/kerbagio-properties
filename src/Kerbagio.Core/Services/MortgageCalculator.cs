@@ -32,7 +32,7 @@ public static class MortgageCalculator
 
         if (input.DownPayment < 0 || input.DownPayment >= input.Price)
         {
-            return Result<MortgageResult>.Fail("The down payment must be at least 0 and less than the price.", nameof(input.DownPayment));
+            return Result<MortgageResult>.Fail("Must be 0 or more, and less than the price.", nameof(input.DownPayment));
         }
 
         if (input.AnnualRatePercent is < 0 or > 50 || double.IsNaN(input.AnnualRatePercent))

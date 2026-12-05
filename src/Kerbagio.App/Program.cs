@@ -54,6 +54,11 @@ internal sealed class KerbagioContext : ApplicationContext
             AppTheme.Use(AppHost.Settings.Theme);
             Application.SetColorMode(AppTheme.Current.IsDark ? SystemColorMode.Dark : SystemColorMode.Classic);
             var next = CreateShell(PageKey.Settings);
+            foreach (var id in shell.Compare.Ids)
+            {
+                next.Compare.Toggle(id); // keep the properties picked for comparison
+            }
+
             next.StartPosition = FormStartPosition.Manual;
             next.Bounds = shell.Bounds;
             next.WindowState = shell.WindowState;

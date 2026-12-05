@@ -174,7 +174,8 @@ public class PhotoViewer : Control
         }
         else
         {
-            using (var bg = new SolidBrush(Tokens.Hex("#0B1220")))
+            // Bars beside a photo that doesn't fill the frame: dark in the dark theme, soft gray in the light one.
+            using (var bg = new SolidBrush(p.IsDark ? Tokens.Hex("#0B1220") : p.SurfaceAlt))
             {
                 g.FillRectangle(bg, main);
             }

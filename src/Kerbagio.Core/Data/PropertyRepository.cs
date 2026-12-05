@@ -9,7 +9,7 @@ public sealed class PropertyRepository(Database db)
     private const string SelectProperty =
         """
         SELECT p.id, p.owner_id, p.title, p.location, p.description, p.price, p.size_m2,
-               p.bedrooms, p.bathrooms, p.year_built, p.status, p.approval, p.created_at, p.updated_at,
+               p.bedrooms, p.bathrooms, p.year_built, p.status, p.approval, p.review_note, p.created_at, p.updated_at,
                COALESCE(NULLIF(u.full_name, ''), u.username) AS owner_name,
                (SELECT i.file_name FROM property_images i WHERE i.property_id = p.id
                 ORDER BY i.sort_order, i.id LIMIT 1) AS cover_image,
@@ -124,11 +124,13 @@ public sealed class PropertyRepository(Database db)
             });
     }
 
-    public void SetApproval(long id, ApprovalState approval)
+    /// <summary>Sets the review state. A null note keeps the current one.</summary>
+    public void SetApproval(long id, ApprovalState approval, string? note = null)
     {
         using var c = db.Open();
-        c.Execute("UPDATE properties SET approval = @approval, updated_at = @now WHERE id = @id",
-            new { id, approval, now = DateTime.UtcNow });
+        c.Execute(
+            "UPDATE properties SET approval = @approval, review_note = COALESCE(@note, review_note), updated_at = @now WHERE id = @id",
+            new { id, approval, note, now = DateTime.UtcNow });
     }
 
     public void SetStatus(long id, ListingStatus status)

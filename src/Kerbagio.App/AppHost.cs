@@ -95,23 +95,9 @@ public static class Fmt
     public static bool TryInt(string text, out int value) =>
         int.TryParse((text ?? "").Trim(), NumberStyles.Integer, Us, out value);
 
-    public static string Status(Core.Models.ListingStatus s) => s switch
-    {
-        Core.Models.ListingStatus.ComingSoon => "Coming soon",
-        Core.Models.ListingStatus.New => "New",
-        Core.Models.ListingStatus.PriceReduced => "Price reduced",
-        Core.Models.ListingStatus.Available => "Available",
-        Core.Models.ListingStatus.Sold => "Sold",
-        _ => s.ToString(),
-    };
+    public static string Status(Core.Models.ListingStatus s) => Core.Models.Labels.Status(s);
 
-    public static string Approval(Core.Models.ApprovalState a) => a switch
-    {
-        Core.Models.ApprovalState.Pending => "Pending review",
-        Core.Models.ApprovalState.Approved => "Published",
-        Core.Models.ApprovalState.Rejected => "Changes requested",
-        _ => a.ToString(),
-    };
+    public static string Approval(Core.Models.ApprovalState a) => Core.Models.Labels.Approval(a);
 
     public static string Ago(DateTime utc)
     {

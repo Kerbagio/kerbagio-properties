@@ -50,12 +50,14 @@ public partial class MortgagePage : PageBase
         fldRent.Error = null;
         if (!Fmt.TryMoney(fldPrice.Text, out var price))
         {
+            lblDownShare.Text = "";
             ShowInvalid(fldPrice, "Enter the price as a number, e.g. 250,000");
             return;
         }
 
         if (!Fmt.TryMoney(fldDown.Text.Length == 0 ? "0" : fldDown.Text, out var down))
         {
+            lblDownShare.Text = "";
             ShowInvalid(fldDown, "Enter a number (0 is fine)");
             return;
         }
@@ -96,8 +98,7 @@ public partial class MortgagePage : PageBase
 
         if (fldRent.Text.Trim().Length == 0)
         {
-            lblRentVerdict.Text = "Buy or rent?";
-            lblRentDetail.Text = "Enter the monthly rent of a similar place to compare it with this payment.";
+            ResetRentVerdict();
         }
         else if (Fmt.TryMoney(fldRent.Text, out var rent) && rent >= 0)
         {
@@ -116,6 +117,7 @@ public partial class MortgagePage : PageBase
         else
         {
             fldRent.Error = "Enter a number";
+            ResetRentVerdict();
         }
     }
 
@@ -125,5 +127,12 @@ public partial class MortgagePage : PageBase
         lblMonthly.Text = "—";
         lblLoan.Text = lblInterest.Text = lblTotal.Text = "—";
         splitBar.Clear();
+        ResetRentVerdict(); // never leave a comparison from an earlier, valid calculation on screen
+    }
+
+    private void ResetRentVerdict()
+    {
+        lblRentVerdict.Text = "Buy or rent?";
+        lblRentDetail.Text = "Enter the monthly rent of a similar place to compare it with this payment.";
     }
 }
