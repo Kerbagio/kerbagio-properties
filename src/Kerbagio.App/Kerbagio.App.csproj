@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>Kerbagio.App</RootNamespace>
+    <AssemblyName>KerbagioProperties</AssemblyName>
+    <ApplicationIcon>Assets\kerbagio.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <ApplicationDefaultFont>Segoe UI, 10pt</ApplicationDefaultFont>
+    <!-- Application.SetColorMode (dark mode for built-in controls) is still marked experimental. -->
+    <NoWarn>$(NoWarn);WFO5001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Kerbagio.Core\Kerbagio.Core.csproj" />
+    <ProjectReference Include="..\Kerbagio.FaceId\Kerbagio.FaceId.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\kerbagio.ico" LogicalName="Kerbagio.icon.ico" />
+    <EmbeddedResource Include="Assets\Fonts\Cinzel.ttf" LogicalName="Kerbagio.Cinzel.ttf" />
+    <None Include="Assets\Fonts\OFL.txt" CopyToOutputDirectory="PreserveNewest" Link="licenses\Cinzel-OFL.txt" />
+  </ItemGroup>
+
+</Project>

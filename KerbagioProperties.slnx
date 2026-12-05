@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Kerbagio.App/Kerbagio.App.csproj" />
     <Project Path="src/Kerbagio.Core/Kerbagio.Core.csproj" />
     <Project Path="src/Kerbagio.FaceId/Kerbagio.FaceId.csproj" />
   </Folder>
