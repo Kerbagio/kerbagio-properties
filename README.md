@@ -16,7 +16,7 @@ be compared side by side.
 | **Built** | May 2–7, 2025 | December 2026 |
 | **Context** | First-year final project, USJ, INCI | Rebuild of the same project |
 | **Code** | [`v1/`](v1), tag [`v1.0.0`](../../tree/v1.0.0) | [`src/`](src), [`tests/`](tests) |
-| **Write-up** | [Project report (PDF)](docs/2025/AK17_Report.pdf) | This README, [CHANGELOG](CHANGELOG.md) |
+| **Write-up** | [Project report (PDF)](docs/2025/AK17_Report.pdf) | This README, [CHANGELOG](CHANGELOG.md), [project overview (PDF)](docs/project-overview.pdf) |
 
 ## From 2025 to 2026
 
