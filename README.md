@@ -1,5 +1,7 @@
 # Kerbagio Properties
 
+[![Build and test](https://github.com/Kerbagio/kerbagio-properties/actions/workflows/build.yml/badge.svg)](https://github.com/Kerbagio/kerbagio-properties/actions/workflows/build.yml)
+
 **Real Estate You Can Trust.** A Windows desktop app for listing, browsing, comparing and selling
 properties, with an approval workflow for administrators and an optional Face ID sign-in.
 
