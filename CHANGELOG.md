@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2 — December 2026
+
+### Fixed
+- The "Mark as sold" window shows every error at once and moves to the first one.
+- Multi-line boxes such as Description show a scrollbar only when the text is longer than the box.
+
 ## 2.0.1 — December 2026
 
 Fixes found by clicking through every screen.

@@ -101,6 +101,18 @@ public class ListingServiceTests
     }
 
     [Fact]
+    public void Sale_validation_reports_every_problem_at_once()
+    {
+        using var h = new TestHost().WithAdmin();
+        var errors = h.App.Listings.ValidateSale(" B ", 0m, TestHost.Start.Date.AddDays(1));
+        Assert.Equal(["buyerName", "amount", "soldOn"], errors.Select(e => e.Field));
+
+        // Values the form couldn't read are left for the form to report.
+        Assert.Empty(h.App.Listings.ValidateSale("Buyer Person", null, null));
+        Assert.Empty(h.App.Listings.ValidateSale("Buyer Person", 250_000m, TestHost.Start.Date));
+    }
+
+    [Fact]
     public void Only_admins_moderate()
     {
         using var h = new TestHost().WithAdmin();

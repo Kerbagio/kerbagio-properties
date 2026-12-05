@@ -226,7 +226,39 @@ public class KTextField : KField
         {
             Error = null;
             OnTextChanged(EventArgs.Empty);
+            UpdateScrollBar();
         };
+        TextBox.SizeChanged += (_, _) => UpdateScrollBar();
+        TextBox.FontChanged += (_, _) => UpdateScrollBar();
+        // Text set before the box is on screen (an existing description) is checked once it is.
+        TextBox.HandleCreated += (_, _) => TextBox.BeginInvoke(UpdateScrollBar);
+    }
+
+    /// <summary>
+    /// A multiline box shows its scrollbar only once the text is taller than the box,
+    /// instead of an empty bar all the time.
+    /// </summary>
+    private void UpdateScrollBar()
+    {
+        if (!TextBox.Multiline || !TextBox.IsHandleCreated)
+        {
+            return;
+        }
+
+        var lines = TextBox.GetLineFromCharIndex(TextBox.TextLength) + 1;
+        var visible = Math.Max(1, TextBox.ClientSize.Height / TextBox.Font.Height);
+        // Stable either way: lines that fit beside the bar also fit without it.
+        var want = lines > visible ? ScrollBars.Vertical : ScrollBars.None;
+        if (TextBox.ScrollBars == want)
+        {
+            return;
+        }
+
+        // Changing ScrollBars rebuilds the box; keep the caret where the user is typing.
+        var (start, length) = (TextBox.SelectionStart, TextBox.SelectionLength);
+        TextBox.ScrollBars = want;
+        TextBox.Select(start, length);
+        TextBox.ScrollToCaret();
     }
 
     [Browsable(false)]
@@ -263,8 +295,9 @@ public class KTextField : KField
         set
         {
             TextBox.Multiline = value;
-            TextBox.ScrollBars = value ? ScrollBars.Vertical : ScrollBars.None;
+            TextBox.ScrollBars = ScrollBars.None;
             PositionInput();
+            UpdateScrollBar();
         }
     }
 

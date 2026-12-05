@@ -23,36 +23,47 @@ public partial class MarkSoldForm : DialogBase
             return;
         }
 
-        lblSubtitle.Text = $"{property.Title}  ·  asking {Fmt.Money(property.Price)}";
+        lblSubtitle.Text = $"{property.Title}  Â·  asking {Fmt.Money(property.Price)}";
         fldAmount.Text = property.Price.ToString("#,0", Fmt.Us);
         fldDate.Value = DateTime.Today;
     }
 
     private void Save()
     {
-        if (!Fmt.TryMoney(fldAmount.Text, out var amount))
+        // Check everything first so every problem shows at once, not one per click.
+        var amountOk = Fmt.TryMoney(fldAmount.Text, out var amount);
+        var soldOn = fldDate.Value;
+        var listings = AppHost.Services.Listings;
+        var failed = new List<KField>();
+        foreach (var e in listings.ValidateSale(fldBuyer.Text, amountOk ? amount : null, soldOn))
+        {
+            var f = FieldFor(e.Field);
+            f.Error = e.Error;
+            failed.Add(f);
+        }
+
+        if (!amountOk)
         {
             fldAmount.Error = "Enter the amount as a number";
-            fldAmount.Focus();
-            return;
+            failed.Add(fldAmount);
         }
 
-        if (fldDate.Value is not { } soldOn)
+        if (soldOn is null)
         {
             fldDate.Error = "Enter a date like " + DateTime.Today.ToString("MMM d, yyyy", Fmt.Us);
-            fldDate.Focus();
+            failed.Add(fldDate);
+        }
+
+        if (failed.Count > 0)
+        {
+            new KField[] { fldBuyer, fldAmount, fldDate }.First(failed.Contains).Focus();
             return;
         }
 
-        var r = AppHost.Services.Listings.MarkSold(_property!.Id, fldBuyer.Text, amount, soldOn);
+        var r = listings.MarkSold(_property!.Id, fldBuyer.Text, amount, soldOn!.Value);
         if (!r.Ok)
         {
-            KField field = r.Field switch
-            {
-                "amount" => fldAmount,
-                "soldOn" => fldDate,
-                _ => fldBuyer,
-            };
+            var field = FieldFor(r.Field);
             field.Error = r.Error;
             field.Focus();
             return;
@@ -60,4 +71,11 @@ public partial class MarkSoldForm : DialogBase
 
         DialogResult = DialogResult.OK;
     }
+
+    private KTextField FieldFor(string? name) => name switch
+    {
+        "amount" => fldAmount,
+        "soldOn" => fldDate,
+        _ => fldBuyer,
+    };
 }

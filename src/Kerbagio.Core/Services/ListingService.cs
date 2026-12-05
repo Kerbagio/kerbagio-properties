@@ -219,19 +219,9 @@ public sealed class ListingService(PropertyRepository properties, SaleRepository
             return Result<Sale>.Fail("This listing is already sold.");
         }
 
-        if (buyerName.Length is < 2 or > 80)
+        if (ValidateSale(buyerName, amount, soldOn) is [var first, ..])
         {
-            return Result<Sale>.Fail("Enter the buyer's name (2–80 characters).", nameof(buyerName));
-        }
-
-        if (amount <= 0 || amount > 10_000_000_000m)
-        {
-            return Result<Sale>.Fail("Enter a sale amount greater than 0.", nameof(amount));
-        }
-
-        if (soldOn.Date > _clock.GetLocalNow().Date)
-        {
-            return Result<Sale>.Fail("The sale date can't be in the future.", nameof(soldOn));
+            return Result<Sale>.Fail(first.Error!, first.Field);
         }
 
         var sale = new Sale
@@ -245,6 +235,31 @@ public sealed class ListingService(PropertyRepository properties, SaleRepository
         sales.Insert(sale);
         properties.SetStatus(id, ListingStatus.Sold);
         return Result<Sale>.Success(sale);
+    }
+
+    /// <summary>
+    /// Every problem with a sale's details, so a form can show them all at once.
+    /// A null amount or date means the form couldn't read it and reports that itself.
+    /// </summary>
+    public IReadOnlyList<Result> ValidateSale(string? buyerName, decimal? amount, DateTime? soldOn)
+    {
+        var errors = new List<Result>();
+        if ((buyerName ?? "").Trim().Length is < 2 or > 80)
+        {
+            errors.Add(Result.Fail("Enter the buyer's name (2–80 characters).", "buyerName"));
+        }
+
+        if (amount is <= 0 or > 10_000_000_000m)
+        {
+            errors.Add(Result.Fail("Enter a sale amount greater than 0.", "amount"));
+        }
+
+        if (soldOn is { } d && d.Date > _clock.GetLocalNow().Date)
+        {
+            errors.Add(Result.Fail("The sale date can't be in the future.", "soldOn"));
+        }
+
+        return errors;
     }
 
     public IReadOnlyList<Sale> Sales()

@@ -34,7 +34,7 @@ one by one.
 | The goal was "a more polished UI". | A resizable window with sidebar navigation, light and dark themes, custom-drawn controls that stay sharp at any display scaling, keyboard navigation and screen-reader names. |
 | *(not in the report)* Prices followed the Windows region settings, so they could show as £. | Prices are always shown in US dollars. |
 | *(not in the report)* An unexpected error closed the app. | Errors are written to `logs\errors.log` and the app shows a short message instead of closing. |
-| *(not in the report)* No automated tests. | 96 automated tests cover accounts, listings, approvals, sales, messages, reports, the mortgage maths and Face ID matching. |
+| *(not in the report)* No automated tests. | 97 automated tests cover accounts, listings, approvals, sales, messages, reports, the mortgage maths and Face ID matching. |
 
 ### Before and after
 
