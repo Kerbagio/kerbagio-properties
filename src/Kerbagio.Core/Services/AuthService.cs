@@ -145,6 +145,13 @@ public sealed partial class AuthService(UserRepository users, PasswordHasher has
 
     public void SignOut() => session.Set(null);
 
+    /// <summary>
+    /// Re-checks the signed-in user's password before a sensitive change (like setting up
+    /// Face ID), so someone at an unlocked computer can't enroll their own face.
+    /// </summary>
+    public bool ConfirmPassword(string password) =>
+        hasher.Verify(password ?? "", session.RequireUser().PasswordHash);
+
     public Result ChangePassword(string currentPassword, string newPassword)
     {
         var user = session.RequireUser();

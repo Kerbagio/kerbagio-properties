@@ -160,6 +160,17 @@ public class AuthServiceTests
     }
 
     [Fact]
+    public void Confirm_password_rechecks_the_signed_in_user()
+    {
+        using var h = new TestHost().WithAdmin();
+        h.SignIn(h.Admin);
+        Assert.True(h.App.Auth.ConfirmPassword(TestHost.Password));
+        Assert.False(h.App.Auth.ConfirmPassword("not it 123"));
+        h.App.Auth.SignOut();
+        Assert.Throws<PermissionDeniedException>(() => h.App.Auth.ConfirmPassword(TestHost.Password));
+    }
+
+    [Fact]
     public void Profile_update_refreshes_the_session()
     {
         using var h = new TestHost().WithAdmin();
